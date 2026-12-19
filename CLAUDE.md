@@ -1,0 +1,41 @@
+# CLAUDE.md
+
+## Project
+
+A TypeScript web version of **Scoundrel**, a single-player roguelike card game (Zach Gage & Kurt Bieg, 2011). It is a rapid prototype, deployed as a static site.
+
+**Status:** skeleton only. No code yet.
+
+## Docs (read before changing behavior)
+
+- [docs/Scoundrel-Rules.md](docs/Scoundrel-Rules.md): the authoritative rules spec. Engine behavior must match it, including the **Ruling** callouts. If you change a rule, update this doc in the same change.
+- [docs/Tech-Stack.md](docs/Tech-Stack.md): stack choices, architecture, deployment, and known risks.
+
+## Layout
+
+```
+docs/          Design documents
+src/engine/    View-agnostic game rules: pure TypeScript reducer, zero runtime dependencies
+src/client/    React UI, graphics, assets; consumes src/engine's public API
+```
+
+## Architecture Rules
+
+- **`client` depends on `engine`; `engine` never imports from `client`**, React, the DOM, or any npm package.
+- The engine is a **pure reducer**: `step(state, action) → { ok: true, state } | { ok: false, error }`.
+  - It never mutates its input and never throws on illegal actions.
+  - Rule logic lives in pure functions under `src/engine/rules/`.
+- `GameState` and `Action` must stay plain, JSON-serializable data.
+- The client imports the engine only through `src/engine/index.ts`.
+- The client never re-implements rules. It calls engine helpers for legality and previews (damage, heal, weapon usability).
+- The only randomness is the initial shuffle, using the seeded PRNG in `src/engine/rng.ts`. Never use `Math.random()` in the engine. A game must be fully reproducible from `seed + action list`.
+- The Dungeon order is hidden information. The client renders only `toView(state)`, never the raw Dungeon.
+
+## Commands
+
+_To be defined once the project is scaffolded (Vite + Vitest + pnpm). Expected:_ `pnpm dev`, `pnpm test`, `pnpm typecheck`, `pnpm build`.
+
+## Testing
+
+- The engine gets thorough unit tests (Vitest), especially edge cases from the rules doc: weapon degradation boundary, the second potion in a turn, avoiding twice, the final room with fewer than 4 cards, and scoring on death or victory.
+- Client tests are optional for the prototype.
