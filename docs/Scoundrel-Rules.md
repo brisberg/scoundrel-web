@@ -19,6 +19,7 @@ These are deliberate choices for this implementation. They are not the official 
 | **HR-2** | **The last room must be fully played.** When the Dungeon cannot refill the Room to 4 cards, the player must resolve **every** remaining card and **cannot avoid** that Room. | §3.2, §4 |
 | **HR-3** | **Death score counts the Room.** On death, subtract the monsters left in the current Room as well as those in the Dungeon. | §5.1 |
 | **HR-4** | **Avoided rooms keep their order.** Avoided cards go to the bottom of the Dungeon in their displayed order, left to right, **without shuffling**. | §3.2 |
+| **HR-5** | **Potions cannot be discarded voluntarily.** Choosing a potion always means drinking it, even at full health, where it heals 0 but still uses up the turn's potion. A potion is only discarded without effect when one has already healed this turn. | §3.4 |
 
 ---
 
@@ -114,6 +115,8 @@ Once 3 cards are resolved, the turn ends and the next Room is dealt (§3.1). Aft
 - **Only one potion may heal per turn (Room).** A second potion chosen in the same turn is discarded with no effect, but it still counts as one of the 3 cards resolved.
 - The potion is then discarded.
 
+> **House Rule HR-5:** There is no voluntary discard. Choosing a potion always drinks it, even at full health, where it heals 0 but uses up the turn's potion. Only a second potion in the same turn is discarded without effect, and that is automatic, not a choice.
+
 #### Monsters (♣ ♠)
 
 The player chooses how to fight:
@@ -198,14 +201,11 @@ These rules govern how `src/engine/` is built:
     - **Monster, weapon not usable (or none equipped):** omitting `useWeapon`, or passing `false`, fights barehanded. Passing `true` is rejected (`NO_WEAPON` / `WEAPON_NOT_USABLE`).
     - **Weapon or potion:** `useWeapon` is ignored, not rejected.
 - **Derived/queryable state** the client needs without re-implementing rules:
-  - Whether avoiding is currently allowed
-  - For each Room card: legal actions and predicted damage/heal
-  - Whether the equipped weapon can be used on a given monster
-  - Whether a potion would heal this turn
+  - `legalMoves(state)`: every legal action, each with a `kind` (`avoidRoom`, `equipWeapon`, `drinkPotion`, `discardPotion`, `fightWithWeapon`, `fightBarehanded`) and the `healthChange` it would cause. This covers whether avoiding is allowed, whether the weapon can be used, and whether a potion would heal. Each potion yields exactly one move (HR-5).
   - Final score, which is `null` while the game is in progress. There is no live score in v1.
 - **Hidden information:** Dungeon order must not be exposed to the client. The client view (`GameView`) replaces the Dungeon with `dungeonCount`: the number of face-down cards left in the Dungeon (`dungeon.length`), not counting the Room. The seed is hidden too, since it would reveal the order.
 - **Determinism:** shuffling must use a seeded RNG so games are reproducible for tests and "daily seed" modes. The shuffle in §2 is the game's only random event (HR-4). `createGame(seed)` deals the first Room as the top 4 cards of `shuffle(buildDeck(), seed)`, and the rest form the Dungeon in order (index 0 = top). A game is therefore fully determined by its seed and its list of actions.
-- **House Rules are hard-coded.** No variant config flags for v1. Each House Rule (HR-1 to HR-4) gets at least one dedicated engine test.
+- **House Rules are hard-coded.** No variant config flags for v1. Each House Rule (HR-1 to HR-5) gets at least one dedicated engine test.
 
 ---
 

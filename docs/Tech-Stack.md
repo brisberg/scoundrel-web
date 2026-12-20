@@ -53,7 +53,7 @@ src/
 createGame(seed: number): GameState
 step(state: GameState, action: Action): StepResult   // { ok: true, state } | { ok: false, error }
 toView(state: GameState): GameView                    // what the UI is allowed to render
-legalActions(state: GameState): Action[]              // drives button enablement and previews
+legalMoves(state: GameState): LegalMove[]             // every legal action + its kind and health change
 ```
 
 - **Actions** are plain serializable objects: `{ type: 'avoidRoom' }` and `{ type: 'resolveCard', index, useWeapon? }`.
@@ -78,10 +78,15 @@ The **only** random event in the game is the initial shuffle in `createGame(seed
 `useScoundrel(seed)` wraps `useReducer` around the engine:
 
 - It holds `GameState` plus a history stack (for undo).
-- It exposes `view`, `legalActions`, `dispatch(action)`, `undo()`, and `newGame(seed?)`.
-- On `{ ok: false }` it leaves state unchanged and surfaces the error (console in dev). This should be unreachable if the UI only offers `legalActions`.
+- It exposes `view`, `legalMoves`, `dispatch(action)`, `undo()`, and `newGame(seed?)`.
+- On `{ ok: false }` it leaves state unchanged and surfaces the error (console in dev). This should be unreachable if the UI only dispatches `move.action` from `legalMoves`.
 
-The UI never re-implements rules. Damage and heal previews, weapon usability, and whether avoiding is allowed all come from engine helpers.
+The UI never re-implements rules. Buttons, labels, highlights and previews all come from `legalMoves`:
+
+- one button per move, with the label taken from `kind` (e.g. `drinkPotion` → "Drink (+5)", `discardPotion` → "Discard");
+- highlight the weapon when any move has `kind === 'fightWithWeapon'`;
+- show `healthChange` as the preview;
+- dispatch `move.action` when clicked.
 
 ## Why No Game Framework
 

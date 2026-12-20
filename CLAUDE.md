@@ -31,7 +31,7 @@ src/client/    React UI, graphics, assets; consumes src/engine's public API
   - Rule logic lives in pure functions under `src/engine/rules/`.
 - `GameState` and `Action` must stay plain, JSON-serializable data.
 - The client imports the engine only through `src/engine/index.ts`.
-- The client never re-implements rules. It calls engine helpers for legality and previews (damage, heal, weapon usability).
+- The client never re-implements rules. Every button, label, highlight and health preview comes from `legalMoves(state)`. The rule helpers (`damageFor`, `healFor`, `canUseWeapon`, `canAvoidRoom`) are engine-internal and not exported.
 - The only randomness is the initial shuffle, using the seeded PRNG in `src/engine/rng.ts`. Never use `Math.random()` in the engine. A game must be fully reproducible from `seed + action list`.
 - The Dungeon order is hidden information. The client renders only `toView(state)`, never the raw Dungeon.
 

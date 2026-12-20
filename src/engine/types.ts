@@ -52,6 +52,27 @@ export type Action =
       readonly useWeapon?: boolean;
     };
 
+export type MoveKind =
+  | 'avoidRoom'
+  | 'equipWeapon'
+  /** Heals; may heal 0 at full health, but still uses up this turn's potion. */
+  | 'drinkPotion'
+  /** A potion already healed this turn: this one is discarded with no effect (HR-5: never a voluntary choice). */
+  | 'discardPotion'
+  | 'fightWithWeapon'
+  | 'fightBarehanded';
+
+/** A legal action annotated with what it will do, for the UI to label and preview without knowing the rules. */
+export interface LegalMove {
+  /** Exactly what to pass to `step`. */
+  readonly action: Action;
+  readonly kind: MoveKind;
+  /** Room card this move resolves; null for `avoidRoom`. */
+  readonly roomIndex: number | null;
+  /** Change to health if this move is taken: negative for damage, positive for healing. */
+  readonly healthChange: number;
+}
+
 export type ActionError =
   | 'GAME_OVER'
   | 'INVALID_INDEX'

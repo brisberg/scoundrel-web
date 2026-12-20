@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createGame, step } from './reducer.ts';
 import { shuffle } from './rng.ts';
 import { buildDeck } from './rules/cards.ts';
-import { legalActions } from './rules/legal.ts';
+import { legalMoves } from './rules/legal.ts';
 import { avoid, card, cards, expectOk, makeState, play, resolve, weapon } from './testing/testUtils.ts';
 import type { Card, GameState } from './types.ts';
 
@@ -317,7 +317,7 @@ describe('step: whole-game invariants', () => {
     for (let i = 0; i < 500; i++) {
       const current = states[states.length - 1]!;
       if (current.status !== 'playing') return states;
-      const action = legalActions(current)[0];
+      const action = legalMoves(current)[0]?.action;
       if (!action) throw new Error('No legal actions while playing');
       states.push(expectOk(step(current, action)));
     }
