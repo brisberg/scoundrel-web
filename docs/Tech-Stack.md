@@ -104,9 +104,14 @@ Revisit this only if real-time online multiplayer becomes a goal. Async "same se
 
 ## Deployment
 
-1. `vite build` produces `dist/`, a fully static site.
-2. Set `base` in `vite.config.ts` to the repo name for GitHub Pages project sites (e.g. `/scoundrel-web/`).
-3. A GitHub Actions workflow on push to `main` runs install, typecheck, test, build, then `actions/deploy-pages`.
+1. `npm run build` (typecheck + `vite build`) produces `dist/`, a fully static site.
+2. `vite.config.ts` uses `base: './'` (relative asset URLs), so the same build works at `/scoundrel-web/` on GitHub Pages or at any other path.
+3. [.github/workflows/ci.yml](../.github/workflows/ci.yml) calls the shared workflows in [brisberg/ci](https://github.com/brisberg/ci):
+   - `npm-test.yml` runs on every push: `npm ci`, then build, lint and test (each if present).
+   - `npm-pages.yml` runs only on `main`, after the tests pass, and deploys `dist/` to GitHub Pages.
+
+   Both are pinned to `@v2`, which is a moving tag in `brisberg/ci`. Changes to the shared workflows reach this repo without editing it.
+4. One-time repo setting: **Settings → Pages → Source = "GitHub Actions"**. Without it, `npm-pages.yml` fails at its `configure-pages` step.
 
 ## Risks and Trade-offs
 

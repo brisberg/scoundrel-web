@@ -44,6 +44,8 @@ src/client/    React UI, graphics, assets; consumes src/engine's public API
 - `npm run build`: typecheck, then a static build into `dist/`
 - `npm run preview`: serve the built `dist/`
 
+**CI/deploy:** [.github/workflows/ci.yml](.github/workflows/ci.yml) only calls the shared workflows `npm-test.yml` and `npm-pages.yml` in [brisberg/ci](https://github.com/brisberg/ci) (`@v2`). Change CI behavior there, not here. See the Deployment section of [docs/Tech-Stack.md](docs/Tech-Stack.md).
+
 To launch, drive, or screenshot the app (headless Playwright), use the `run-scoundrel-web` skill at [.claude/skills/run-scoundrel-web/](.claude/skills/run-scoundrel-web/SKILL.md). Append `?seed=N` to the URL for a reproducible game.
 
 **TypeScript projects:** `tsconfig.base.json` holds the shared options. `src/engine/tsconfig.json` has **no DOM lib and no ambient types**, so browser APIs in the engine fail the typecheck. `src/client/tsconfig.json` adds DOM, JSX and `vite/client`.
