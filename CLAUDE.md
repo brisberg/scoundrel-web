@@ -9,6 +9,9 @@ A TypeScript web version of **Scoundrel**, a single-player roguelike card game (
 ## TODO (remind the user)
 
 - [ ] **Promote provisional rulings before the rules are finalized.** [docs/Scoundrel-Rules.md](docs/Scoundrel-Rules.md) has several callouts marked **Ruling (provisional)**. Walk the user through each one: either promote it to a numbered House Rule in §0 or change it. Do not promote any without the user's explicit decision. When the user says they are finalizing the rules (or before calling the engine complete), raise this item and list the remaining provisional rulings.
+- [ ] Add a rules page and hover tooltips for disabled buttons to explain the game mechanics
+- [ ] Design a new game mode using the same engine but a different rule set
+- [ ] Add more juice and smooth out the AI generated UI
 
 ## Docs (read before changing behavior)
 
