@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { MAX_HEALTH, ROOM_SIZE } from './constants.ts';
 import { createGame, step } from './reducer.ts';
-import { shuffle } from './rng.ts';
-import { buildDeck } from './rules/cards.ts';
+import { createRng, shuffle } from './rng.ts';
+import { buildDeck, cardKind } from './rules/cards.ts';
 import { legalMoves } from './rules/legal.ts';
+import { finalScore } from './rules/scoring.ts';
 import { avoid, card, cards, expectOk, makeState, play, resolve, weapon } from './testing/testUtils.ts';
 import type { Card, GameState } from './types.ts';
 
@@ -333,5 +335,102 @@ describe('step: whole-game invariants', () => {
 
   it('replaying the same seed and actions reproduces the same final state', () => {
     expect(autoplay(9).at(-1)).toEqual(autoplay(9).at(-1));
+  });
+});
+
+describe('step: random playouts', () => {
+  const GAMES = 300;
+
+  /** Checks every invariant that must hold for any state reachable by playing from `deck`. */
+  function checkInvariants(s: GameState, deck: string[], where: string): void {
+    expect(allCards(s).map(key).sort(), `${where}: card conservation`).toEqual(deck);
+    expect(s.health, `${where}: health cap`).toBeLessThanOrEqual(MAX_HEALTH);
+
+    const slain = s.weapon?.slain ?? [];
+    expect(slain.every((c) => cardKind(c) === 'monster'), `${where}: only monsters on the weapon`).toBe(true);
+    expect(
+      slain.every((c, i) => i === 0 || c.rank < slain[i - 1]!.rank),
+      `${where}: weapon stack strictly decreasing (HR-1)`,
+    ).toBe(true);
+
+    switch (s.status) {
+      case 'playing':
+        expect(s.room.length, `${where}: room not empty while playing`).toBeGreaterThan(0);
+        expect(s.resolvedThisTurn, `${where}: turn ends at 3 cards`).toBeLessThan(3);
+        if (s.dungeon.length > 0) {
+          expect(s.room.length + s.resolvedThisTurn, `${where}: room was dealt full`).toBe(ROOM_SIZE);
+        }
+        expect(finalScore(s), `${where}: no score while playing`).toBeNull();
+        break;
+      case 'won':
+        expect(s.health, `${where}: alive on victory`).toBeGreaterThan(0);
+        expect(s.room.length + s.dungeon.length, `${where}: everything resolved on victory`).toBe(0);
+        expect(finalScore(s), `${where}: victory score`).toBeGreaterThan(0);
+        break;
+      case 'lost':
+        expect(s.health, `${where}: dead on loss`).toBeLessThanOrEqual(0);
+        expect(finalScore(s), `${where}: loss score`).toBeLessThanOrEqual(0);
+        break;
+    }
+  }
+
+  interface PlayoutStats {
+    won: number;
+    lost: number;
+    /** Sizes of final Rooms (dealt with an empty Dungeon) seen across all games. */
+    finalRoomSizes: Set<number>;
+  }
+
+  /**
+   * Plays random legal moves until the game ends, checking invariants and every move's
+   * healthChange preview at each step.
+   */
+  function randomPlayout(start: GameState, pick: () => number, label: string, stats: PlayoutStats): void {
+    const deck = allCards(start).map(key).sort();
+    let state = start;
+    for (let turn = 0; turn < 500; turn++) {
+      const where = `${label}, move ${turn}`;
+      checkInvariants(state, deck, where);
+      if (state.status !== 'playing') {
+        stats[state.status]++;
+        return;
+      }
+      if (state.dungeon.length === 0 && state.resolvedThisTurn === 0) stats.finalRoomSizes.add(state.room.length);
+
+      const moves = legalMoves(state);
+      expect(moves.length, `${where}: legal moves exist while playing`).toBeGreaterThan(0);
+      for (const m of moves) {
+        const result = step(state, m.action);
+        if (!result.ok) expect.fail(`${where}: legal move ${JSON.stringify(m.action)} rejected: ${result.error}`);
+        expect(result.state.health - state.health, `${where}: healthChange preview for ${m.kind}`).toBe(m.healthChange);
+      }
+
+      state = expectOk(step(state, moves[Math.floor(pick() * moves.length)]!.action));
+    }
+    throw new Error(`${label}: game did not terminate`);
+  }
+
+  const newStats = (): PlayoutStats => ({ won: 0, lost: 0, finalRoomSizes: new Set() });
+
+  it(`${GAMES} full-deck games of random legal moves keep every invariant`, () => {
+    const stats = newStats();
+    for (let seed = 0; seed < GAMES; seed++) {
+      randomPlayout(createGame(seed), createRng(~seed), `full deck, seed ${seed}`, stats);
+    }
+    expect(stats.won + stats.lost).toBe(GAMES);
+    expect([...stats.finalRoomSizes].filter((n) => n !== 2), 'full-deck final rooms are always 2 cards').toEqual([]);
+  });
+
+  it(`${GAMES} random smaller-deck games reach both outcomes and every final-room size`, () => {
+    const stats = newStats();
+    for (let seed = 0; seed < GAMES; seed++) {
+      const pick = createRng(~seed);
+      const deck = shuffle(buildDeck(), seed).slice(0, 1 + Math.floor(pick() * 44));
+      const start = makeState({ seed, room: deck.slice(0, ROOM_SIZE), dungeon: deck.slice(ROOM_SIZE) });
+      randomPlayout(start, pick, `${deck.length}-card deck, seed ${seed}`, stats);
+    }
+    expect(stats.won, 'some games are won').toBeGreaterThan(0);
+    expect(stats.lost, 'some games are lost').toBeGreaterThan(0);
+    expect([...stats.finalRoomSizes].sort()).toEqual([1, 2, 3, 4]);
   });
 });

@@ -29,7 +29,8 @@
 ```
 src/
   engine/            # Pure TypeScript. No React, no DOM, no runtime dependencies.
-    types.ts         # Card, Suit, GameState, Action, GameView, StepResult
+    types.ts         # Card, Suit, GameState, Action, LegalMove, GameView, StepResult
+    constants.ts     # MAX_HEALTH, ROOM_SIZE, CARDS_PER_TURN
     rng.ts           # Seeded PRNG (e.g. mulberry32) + Fisher–Yates shuffle
     rules/           # Pure functions: cards, combat, potion, room, scoring, legal actions
     reducer.ts       # createGame(seed) and step(state, action)

@@ -4,7 +4,7 @@
 
 A TypeScript web version of **Scoundrel**, a single-player roguelike card game (Zach Gage & Kurt Bieg, 2011). It is a rapid prototype, deployed as a static site.
 
-**Status:** engine API and tests are scaffolded. Every engine function is a stub that throws `Not implemented`, so all tests currently fail. The client is not started.
+**Status:** the engine is implemented and all engine tests pass. The client is not started.
 
 ## TODO (remind the user)
 
