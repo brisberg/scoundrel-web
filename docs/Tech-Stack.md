@@ -40,6 +40,8 @@ src/
     *.test.ts        # Vitest specs, next to the module they test
   client/            # Depends on engine's public API + React
     hooks/           # useScoundrel(): wraps the engine reducer in React state
+    cardText.ts      # Card labels, suit symbols, move button labels (display only, no rules)
+    App.tsx          # Top-level layout
     components/      # Card, Room, Dungeon, WeaponStack, HealthBar, GameOver...
     assets/          # SVG card faces, icons, fonts
     styles/
@@ -79,8 +81,9 @@ The **only** random event in the game is the initial shuffle in `createGame(seed
 `useScoundrel(seed)` wraps `useReducer` around the engine:
 
 - It holds `GameState` plus a history stack (for undo).
-- It exposes `view`, `legalMoves`, `dispatch(action)`, `undo()`, and `newGame(seed?)`.
-- On `{ ok: false }` it leaves state unchanged and surfaces the error (console in dev). This should be unreachable if the UI only dispatches `move.action` from `legalMoves`.
+- It exposes `view`, `moves` (from `legalMoves`), `score`, `seed`, `lastError`, `canUndo`, `dispatch(action)`, `undo()`, and `newGame(seed?)`.
+- `seed` is `null` until the game is over, because it would reveal the Dungeon order.
+- On `{ ok: false }` it leaves state unchanged and sets `lastError` (also logged to the console in dev). This should be unreachable if the UI only dispatches `move.action` from `legalMoves`.
 
 The UI never re-implements rules. Buttons, labels, highlights and previews all come from `legalMoves`:
 

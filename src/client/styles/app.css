@@ -1,0 +1,300 @@
+:root {
+  --bg: #17141f;
+  --panel: #231f2e;
+  --panel-border: #3a3449;
+  --text: #ece6f5;
+  --muted: #9a92ab;
+  --parchment: #f4ecd8;
+  --ink-black: #1d1b22;
+  --ink-red: #b3262d;
+  --accent: #e2b33c;
+  --danger: #d9534f;
+  --heal: #4caf7a;
+
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2 {
+  margin: 0;
+}
+
+h2 {
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+button {
+  font: inherit;
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid var(--panel-border);
+  background: #2f2a3c;
+  color: var(--text);
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Layout */
+
+.app {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.app__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.app__controls {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.status,
+.room,
+.weapon {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  padding: 1rem;
+}
+
+/* Status */
+
+.status {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+}
+
+.status__health {
+  flex: 1;
+}
+
+.status__label {
+  display: block;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 0.25rem;
+}
+
+.status__value {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.healthbar {
+  position: relative;
+  height: 1.6rem;
+  background: #3a1f24;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.healthbar__fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--danger), #e8706b);
+  transition: width 250ms ease;
+}
+
+.healthbar__text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+}
+
+/* Room */
+
+.room__header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.room__header button {
+  margin-left: auto;
+}
+
+.room__cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+
+.room__slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.room__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  width: 100%;
+}
+
+.move--fightWithWeapon {
+  border-color: var(--accent);
+}
+
+.move--drinkPotion {
+  border-color: var(--heal);
+}
+
+.move--discardPotion {
+  color: var(--muted);
+}
+
+/* Cards */
+
+.card {
+  position: relative;
+  width: 120px;
+  height: 168px;
+  border-radius: 10px;
+  background: var(--parchment);
+  border: 2px solid #c9bc9a;
+  box-shadow: 0 4px 10px rgb(0 0 0 / 40%);
+  display: grid;
+  place-items: center;
+  user-select: none;
+  transition: box-shadow 150ms ease, transform 150ms ease;
+}
+
+.card--black {
+  color: var(--ink-black);
+}
+
+.card--red {
+  color: var(--ink-red);
+}
+
+.card--highlight {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent), 0 0 18px rgb(226 179 60 / 60%);
+  transform: translateY(-3px);
+}
+
+.card__corner {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.card__pip {
+  font-size: 3.5rem;
+  line-height: 1;
+}
+
+.card__kind {
+  position: absolute;
+  bottom: 8px;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.75;
+}
+
+.card--small {
+  width: 56px;
+  height: 78px;
+  border-radius: 6px;
+}
+
+.card--small .card__corner {
+  top: 4px;
+  left: 5px;
+  font-size: 0.9rem;
+}
+
+/* Weapon */
+
+.weapon__stack {
+  position: relative;
+  height: 200px;
+  margin: 0.75rem 0;
+}
+
+.weapon__slain {
+  position: absolute;
+}
+
+/* Game over */
+
+.gameover {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 65%);
+  display: grid;
+  place-items: center;
+}
+
+.gameover__panel {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  padding: 2rem 2.5rem;
+  text-align: center;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.gameover__score {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--accent);
+}
+
+.gameover__buttons {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+@media (max-width: 640px) {
+  .room__cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

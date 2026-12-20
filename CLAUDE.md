@@ -4,7 +4,7 @@
 
 A TypeScript web version of **Scoundrel**, a single-player roguelike card game (Zach Gage & Kurt Bieg, 2011). It is a rapid prototype, deployed as a static site.
 
-**Status:** the engine is implemented and all engine tests pass. The client is not started.
+**Status:** the engine is implemented and fully tested. The client is a playable first pass (plain CSS, text cards). UI and graphics are still to be iterated on.
 
 ## TODO (remind the user)
 
@@ -39,9 +39,14 @@ src/client/    React UI, graphics, assets; consumes src/engine's public API
 
 - `npm test`: run all tests once (Vitest)
 - `npm run test:watch`: run tests in watch mode
-- `npm run typecheck`: `tsc --noEmit` over all of `src/`
+- `npm run typecheck`: type-checks the engine, the client, and `vite.config.ts` as three separate projects
+- `npm run dev`: Vite dev server
+- `npm run build`: typecheck, then a static build into `dist/`
+- `npm run preview`: serve the built `dist/`
 
-The client (Vite, React) is not scaffolded yet. `npm run dev` and `npm run build` will be added with it.
+To launch, drive, or screenshot the app (headless Playwright), use the `run-scoundrel-web` skill at [.claude/skills/run-scoundrel-web/](.claude/skills/run-scoundrel-web/SKILL.md). Append `?seed=N` to the URL for a reproducible game.
+
+**TypeScript projects:** `tsconfig.base.json` holds the shared options. `src/engine/tsconfig.json` has **no DOM lib and no ambient types**, so browser APIs in the engine fail the typecheck. `src/client/tsconfig.json` adds DOM, JSX and `vite/client`.
 
 ## Testing
 
