@@ -21,7 +21,7 @@
 | Card art | **SVG** in `src/client/assets/` | Resolution independent, small, easy to theme. |
 | Testing | **Vitest** | Native to Vite and Jest-compatible. The engine gets most of the coverage. |
 | Lint / format | **ESLint** (typescript-eslint) + **Prettier** | Standard. |
-| Package manager | **pnpm** (npm works too) | Fast and strict about dependencies. |
+| Package manager | **npm** | Already installed. Commit `package-lock.json`. |
 | Hosting | **GitHub Pages** via GitHub Actions (alternative: **Cloudflare Pages** / **Netlify**) | Free static hosting. Every push to `main` builds and deploys. |
 
 ## Architecture
@@ -31,10 +31,12 @@ src/
   engine/            # Pure TypeScript. No React, no DOM, no runtime dependencies.
     types.ts         # Card, Suit, GameState, Action, GameView, StepResult
     rng.ts           # Seeded PRNG (e.g. mulberry32) + Fisher–Yates shuffle
-    rules/           # Pure functions: deck building, card values, legality checks, damage, scoring
+    rules/           # Pure functions: cards, combat, potion, room, scoring, legal actions
     reducer.ts       # createGame(seed) and step(state, action)
     view.ts          # toView(state): client-safe projection (hides Dungeon order)
     index.ts         # Public API surface for the client
+    testing/         # Test-only fixtures (card parser, makeState); not exported from index.ts
+    *.test.ts        # Vitest specs, next to the module they test
   client/            # Depends on engine's public API + React
     hooks/           # useScoundrel(): wraps the engine reducer in React state
     components/      # Card, Room, Dungeon, WeaponStack, HealthBar, GameOver...

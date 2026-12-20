@@ -78,6 +78,8 @@ Draw cards from the top of the Dungeon face up into the Room until the Room hold
 
 The first Room has 4 new cards. Every later Room has 1 card carried over from the previous Room plus 3 new cards (§3.3).
 
+> **Ruling (provisional):** The carried-over card is displayed first (leftmost, index 0). Newly drawn cards follow it in draw order.
+
 ### 3.2 Avoiding a Room
 
 Before resolving any card in a Room, the player **may avoid** it:
@@ -144,6 +146,22 @@ The game ends immediately when either:
 - **Victory:** the Dungeon is empty **and** the Room is cleared.
 
 > **House Rule HR-2 (final room):** When the Dungeon cannot refill the Room to 4 cards, the player must resolve **every** remaining card, and cannot avoid that Room (§3.2). The "leave one card behind" rule only applies while the Dungeon still has cards to carry it into a next Room.
+>
+> **Standard ending (44-card deck):** every game that is not lost ends with a **2-card final Room** and an empty Dungeon.
+>
+> - The Dungeon starts at 40 cards. Facing a Room draws 3; avoiding returns 4 and draws 4, so the count is unchanged.
+> - At the start of each turn the Dungeon therefore holds 40, 37, …, 4, then 1.
+> - Facing the Room with 1 card left keeps 1 card back and draws the last card, giving a 2-card final Room. Both cards must be resolved.
+>
+> **Finishing rule (independent of deck size):** the engine must not assume 44 cards, because other rule sets may use a different deck. In general:
+>
+> - A turn ends after 3 cards are resolved, or as soon as the Room is empty, whichever comes first.
+> - When a turn ends, the next Room is dealt (§3.1) with however many cards the Dungeon has. That is a new turn: the potion limit and the avoid restriction reset as usual.
+> - The game is won when the Room and the Dungeon are both empty.
+>
+> With other deck sizes this produces final Rooms of 1 or 3 cards, and full Rooms with an empty Dungeon, which can be avoided like any full Room. These cases cannot happen with 44 cards, but they are tested.
+>
+> **Ruling (provisional):** Death is checked before victory. Dying on the very last card is a loss.
 
 ---
 
@@ -156,6 +174,8 @@ Score = current Health (≤ 0) **minus** the sum of the values of all monsters t
 > **House Rule HR-3:** "Unresolved" means monsters still in the Dungeon **and** in the current Room. The official text only names the Dungeon.
 
 The result is zero or negative.
+
+> **Ruling (provisional):** Health is not clamped at 0. Overkill carries into the score: 5 Health hit by a King (13) leaves Health at −8, and the score starts from −8.
 
 ### 5.2 On Victory
 
@@ -173,15 +193,18 @@ These rules govern how `src/engine/` is built:
 
 - **Actions** (player-initiated, validated by the engine reducer):
   - `{ type: 'avoidRoom' }`: legal only if the Room is untouched, the previous Room was not avoided, and the Room is full (4 cards, per HR-2).
-  - `{ type: 'resolveCard', index, useWeapon? }`: `useWeapon: boolean` is required when the card is a monster and the weapon is allowed.
+  - `{ type: 'resolveCard', index, useWeapon? }`:
+    - **Monster, weapon usable:** `useWeapon` is **required**. Omitting it is rejected with `WEAPON_CHOICE_REQUIRED`. This enforces the §3.4 ruling that the engine never picks for the player.
+    - **Monster, weapon not usable (or none equipped):** omitting `useWeapon`, or passing `false`, fights barehanded. Passing `true` is rejected (`NO_WEAPON` / `WEAPON_NOT_USABLE`).
+    - **Weapon or potion:** `useWeapon` is ignored, not rejected.
 - **Derived/queryable state** the client needs without re-implementing rules:
   - Whether avoiding is currently allowed
   - For each Room card: legal actions and predicted damage/heal
   - Whether the equipped weapon can be used on a given monster
   - Whether a potion would heal this turn
-  - Current score (live) and final score
-- **Hidden information:** Dungeon order must not be exposed to the client. Only the count is visible.
-- **Determinism:** shuffling must use a seeded RNG so games are reproducible for tests and "daily seed" modes.
+  - Final score, which is `null` while the game is in progress. There is no live score in v1.
+- **Hidden information:** Dungeon order must not be exposed to the client. The client view (`GameView`) replaces the Dungeon with `dungeonCount`: the number of face-down cards left in the Dungeon (`dungeon.length`), not counting the Room. The seed is hidden too, since it would reveal the order.
+- **Determinism:** shuffling must use a seeded RNG so games are reproducible for tests and "daily seed" modes. The shuffle in §2 is the game's only random event (HR-4). `createGame(seed)` deals the first Room as the top 4 cards of `shuffle(buildDeck(), seed)`, and the rest form the Dungeon in order (index 0 = top). A game is therefore fully determined by its seed and its list of actions.
 - **House Rules are hard-coded.** No variant config flags for v1. Each House Rule (HR-1 to HR-4) gets at least one dedicated engine test.
 
 ---
